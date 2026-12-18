@@ -1,17 +1,8 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-import re
 import sqlalchemytest as studb   # this is handling the SQL alchemy test.
 from schema import registered_student as student
 
 app = FastAPI()
-
-# class student(BaseModel):    # Base model for stud
-#     name : str
-#     regnum : str
-#     age : int
-
-db = {}   # fake db we  using now
 
 # ---------------------------Application start -----------------------------------
 # Home page
@@ -40,8 +31,8 @@ def allreg():
 def onereg(regnum : str):    
     if not studb.check_registration(regnum):  # checks for the student in db
         raise HTTPException(status_code=404,detail="cant find the student")
-    studb.get_registration(regnum : str)
-    return
+    return studb.get_registration(regnum)
+    
 
 # ------------------ Update----------------------
 @app.put("/adminpanel/editstud/",status_code=200)   
