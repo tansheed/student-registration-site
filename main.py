@@ -2,13 +2,14 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import re
 import sqlalchemytest as studb   # this is handling the SQL alchemy test.
+from schema import Student
 
 app = FastAPI()
 
-class Student(BaseModel):    # Base model for stud
-    name : str
-    regnumber : str
-    age : int
+# class Student(BaseModel):    # Base model for stud
+#     name : str
+#     regnum : str
+#     age : int
 
 db = {}   # fake db we  using now
 
@@ -22,36 +23,34 @@ def homepage():
 def registration(reg : Student):
 
     # 409 Error handling   # 409 means conflict with current state.
-    if studb.registration_check(reg):
+    if studb.check_registration(reg.regnum):
         raise HTTPException(status_code = 409, detail = "Why u registering again bro?")
-    studb.register(reg)        # format : (name string primary key,regnumber string not null, age integer)
+    studb.create_registration(reg)        # format : (name string primary key,regnumber string not null, age integer)
     return {"message":"registration Successful"}
 
 
 ##  --------------------Faculty facing section------------------------------------------------------------
 
-
 #------------ Read------------------------------------
 @app.get("/facultyfacing/allregs")       # All Registrations (In memory DB now)
 def allreg():
-    return studb.display_registrations()
+    return studb.get_all_registrations()
 
 @app.get("/adminpanel/eachreg/{regnum}")   # One registration view
 def onereg(regnum : str):    
-    if not studb.registration_check(regnum):  # checks for the student in db
+    if not studb.check_registration(regnum):  # checks for the student in db
         raise HTTPException(status_code=404,detail="cant find the student")
+    studb.get_registration(regnum : str)
     return
 
 # ------------------ Update----------------------
-@app.put("/adminpanel/editstud/{regnum}",status_code=200)   
-def update(regnum:int, stud : Student):
-    if not studb.registration_check(regnum):
+@app.put("/adminpanel/editstud/",status_code=200)   
+def update(stud : Student):
+    if not studb.check_registration(stud.regnum):
         raise HTTPException(status_code = 404,detail="No student with that regnum")
     # The real Update
-    stdb.update(regn, stud)
-    return "Updated"
-
-
+    studb.update_registration(stud)
+    return {"message":"Updated"}
 
 # ---------------------- Delete-------------------
 @app.delete("/faculty/student-regs/delete")
@@ -60,8 +59,8 @@ def deletestudent(regnum : str):
     if regnum == "all":   #  with the assumptions that not regular exp checking is done yet.
         studb.destroy_all_monsters()
         return {"message":"DB is empty, all registrations are gone"}
-    if studb.registration_check(regnum):
-                    raise HTTPExeption(status_code=404,detail="the kid's registration is not here doesnt exit")
+    if not studb.check_registration(regnum):
+            raise HTTPException(status_code=404,detail="the kid's registration is not here doesnt exit")
     studb.delete(regnum)
     return "Hes gone, the child :",regnum          
 
