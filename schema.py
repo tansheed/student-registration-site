@@ -1,7 +1,13 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
-class student(BaseModel):  # Must be a better way
-    name : str
-    regnum : str
-    age : int
+class registered_student(BaseModel):  # Base Model For Registrations
+    name : str = Field(min_length = 3, description = "Name of the Student Registering", )
+    regnum : str  = Field(max_length = 5)
+    age : int = Field(gt = 0, lt = 100)
+    teammate: bool
+    team : str | None Field(default = None, min_length=2)
+
+     
+    
+

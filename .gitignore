@@ -7,3 +7,5 @@ activationcmd.bat
 *.db
 *.txt
 stagechanges.bat
+*.sqlite
+*.sqlite3

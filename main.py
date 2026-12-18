@@ -2,11 +2,11 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import re
 import sqlalchemytest as studb   # this is handling the SQL alchemy test.
-from schema import Student
+from schema import registered_student as student
 
 app = FastAPI()
 
-# class Student(BaseModel):    # Base model for stud
+# class student(BaseModel):    # Base model for stud
 #     name : str
 #     regnum : str
 #     age : int
@@ -20,7 +20,7 @@ def homepage():
     return {"Message":"Welcome"}
 # ----------------------------Registrations---------------------------------------
 @app.post("/reg",status_code=201)
-def registration(reg : Student):
+def post_registration(reg : student):
 
     # 409 Error handling   # 409 means conflict with current state.
     if studb.check_registration(reg.regnum):
@@ -29,7 +29,7 @@ def registration(reg : Student):
     return {"message":"registration Successful"}
 
 
-##  --------------------Faculty facing section------------------------------------------------------------
+##  -------------------- facing section------------------------------------------------------------
 
 #------------ Read------------------------------------
 @app.get("/facultyfacing/allregs")       # All Registrations (In memory DB now)
@@ -45,7 +45,7 @@ def onereg(regnum : str):
 
 # ------------------ Update----------------------
 @app.put("/adminpanel/editstud/",status_code=200)   
-def update(stud : Student):
+def update(stud : student):
     if not studb.check_registration(stud.regnum):
         raise HTTPException(status_code = 404,detail="No student with that regnum")
     # The real Update
@@ -54,15 +54,16 @@ def update(stud : Student):
 
 # ---------------------- Delete-------------------
 @app.delete("/faculty/student-regs/delete")
-def deletestudent(regnum : str):
-    
+def deletestudent(regnum : str):    
     if regnum == "all":   #  with the assumptions that not regular exp checking is done yet.
         studb.destroy_all_monsters()
         return {"message":"DB is empty, all registrations are gone"}
     if not studb.check_registration(regnum):
             raise HTTPException(status_code=404,detail="the kid's registration is not here doesnt exit")
     studb.delete(regnum)
-    return "Hes gone, the child :",regnum          
+    return {"message":"Deleted the Record of student ","regnum":regnum}          
+
+
 
 
 

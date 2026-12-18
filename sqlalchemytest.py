@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine, text#, session
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
-from schema import student
+from schema import registered_student student
 
 
 #Create the  "Engine" Instance
@@ -20,8 +20,7 @@ def create_registration(reg : student):
         # conn.execute(text("""         
         # """))
         conn.execute(text("""INSERT INTO studentRegs (name,regnumber,age) VALUES (:n,:r,:a)"""),[{"n":name,"r":regnum,"a":age}]) 
-        
-
+    
 
 # -------------------------Admin Facing ------------------------
 
@@ -45,7 +44,6 @@ def check_registration(regnum: str) -> bool:   ##  this func is AI gen, Once see
             """),
             {"r": regnum}
         ).scalar()    # scalar = ?
-
     return bool(result)
 
 #One registration
@@ -54,6 +52,7 @@ def get_registration(regnum : str):
         conn.execute(text("""
                 select * from studentRegs where regnumber = :regnum
         """),[{"regnum":regnum}])
+
 
 #--------- UPDATE-------------
 # Done Now.
