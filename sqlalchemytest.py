@@ -67,7 +67,7 @@ def update_registration(student : student):
                 update studentRegs
                 set name = :n, age = :a     -- no regnumber for now  for simplicity.
                 where regnumber = :r
-        """),[{"n":student.name,"r":student.regnumber,"a":student.age},])
+        """),[{"n":student.name,"r":student.regnum,"a":student.age},])
 
 # -------------Delete -------
 def delete(regnum : str):
